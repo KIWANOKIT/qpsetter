@@ -11,6 +11,7 @@ import android.os.Bundle;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.EditText;
@@ -46,41 +47,63 @@ public class SetupActivity extends Activity {
         boolean again = getIntent() != null && getIntent().getBooleanExtra("again", false);
         if (link == null && !again && Config.ready(this)) { openExam(); return; }
 
-        int pad = dp(24);
+        int pad = dp(28);
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(pad, dp(48), pad, pad);
-        box.setGravity(Gravity.CENTER_HORIZONTAL);
+        box.setPadding(pad, dp(32), pad, dp(24));
+        box.setGravity(Gravity.CENTER);
 
         TextView badge = new TextView(this);
         badge.setText("QP");
         badge.setTextColor(Color.WHITE);
         badge.setTypeface(Typeface.DEFAULT_BOLD);
-        badge.setTextSize(22);
+        badge.setTextSize(26);
         badge.setGravity(Gravity.CENTER);
         GradientDrawable g = new GradientDrawable();
         g.setColor(Color.parseColor("#059669"));
-        g.setCornerRadius(dp(18));
+        g.setCornerRadius(dp(22));
         badge.setBackground(g);
-        box.addView(badge, new LinearLayout.LayoutParams(dp(64), dp(64)));
+        badge.setElevation(dp(4));
+        box.addView(badge, new LinearLayout.LayoutParams(dp(76), dp(76)));
 
         TextView title = new TextView(this);
         title.setText("QPSetter Exam");
-        title.setTextSize(24);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setTextSize(26);
+        title.setTypeface(Typeface.create("serif", Typeface.BOLD));
         title.setTextColor(Color.parseColor("#111827"));
-        title.setPadding(0, dp(16), 0, dp(4));
+        title.setGravity(Gravity.CENTER);
+        title.setPadding(0, dp(20), 0, 0);
         box.addView(title);
+
+        View line = new View(this);
+        line.setBackgroundColor(Color.parseColor("#059669"));
+        LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(dp(44), dp(2));
+        ll.topMargin = dp(12);
+        ll.bottomMargin = dp(12);
+        box.addView(line, ll);
 
         TextView sub = new TextView(this);
         sub.setText("Locked exam browser. Set up once with the details from your college's exam cell.");
+        sub.setTextSize(14);
+        sub.setLineSpacing(0, 1.25f);
         sub.setTextColor(Color.parseColor("#6B7280"));
         sub.setGravity(Gravity.CENTER);
-        sub.setPadding(0, 0, 0, dp(24));
+        sub.setPadding(dp(8), 0, dp(8), dp(24));
         box.addView(sub);
 
-        host = field(box, "College address (e.g. sgm.qpsetter.com)", InputType.TYPE_TEXT_VARIATION_URI);
-        code = field(box, "Setup code", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
+        // Form card
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setGravity(Gravity.CENTER_HORIZONTAL);
+        card.setPadding(dp(20), dp(20), dp(20), dp(20));
+        GradientDrawable cardBg = new GradientDrawable();
+        cardBg.setColor(Color.parseColor("#F9FAFB"));
+        cardBg.setCornerRadius(dp(16));
+        cardBg.setStroke(dp(1), Color.parseColor("#E5E7EB"));
+        card.setBackground(cardBg);
+
+        host = field(card, "COLLEGE ADDRESS", "sgm.qpsetter.com", InputType.TYPE_TEXT_VARIATION_URI);
+        code = field(card, "SETUP CODE", "8-character code", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
         if (link != null) {
             String h = link.getQueryParameter("host"), c = link.getQueryParameter("code");
             if (h != null) host.setText(h);
@@ -92,37 +115,73 @@ public class SetupActivity extends Activity {
         go = new Button(this);
         go.setText("Set up");
         go.setAllCaps(false);
+        go.setTextSize(16);
+        go.setTypeface(Typeface.DEFAULT_BOLD);
         go.setTextColor(Color.WHITE);
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(Color.parseColor("#059669"));
-        bg.setCornerRadius(dp(10));
+        bg.setCornerRadius(dp(12));
         go.setBackground(bg);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(52));
-        lp.topMargin = dp(12);
-        box.addView(go, lp);
+        lp.topMargin = dp(8);
+        card.addView(go, lp);
         go.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { setup(); }
         });
 
         msg = new TextView(this);
-        msg.setPadding(0, dp(16), 0, 0);
+        msg.setTextSize(14);
+        msg.setPadding(0, dp(14), 0, 0);
         msg.setGravity(Gravity.CENTER);
-        box.addView(msg);
+        card.addView(msg);
+
+        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        box.addView(card, cardLp);
+
+        TextView foot = new TextView(this);
+        foot.setText("Version " + BuildConfig.VERSION_NAME);
+        foot.setTextSize(12);
+        foot.setTextColor(Color.parseColor("#9CA3AF"));
+        foot.setGravity(Gravity.CENTER);
+        foot.setPadding(0, dp(24), 0, 0);
+        box.addView(foot);
 
         ScrollView sv = new ScrollView(this);
         sv.setBackgroundColor(Color.WHITE);
-        sv.addView(box);
+        sv.setFillViewport(true);
+        sv.addView(box, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         setContentView(sv);
         if (link != null && code.getText().length() > 0) setup();
     }
 
-    private EditText field(LinearLayout box, String hint, int type) {
+    private EditText field(LinearLayout box, String label, String hint, int type) {
+        TextView l = new TextView(this);
+        l.setText(label);
+        l.setTextSize(11);
+        l.setLetterSpacing(0.12f);
+        l.setTypeface(Typeface.DEFAULT_BOLD);
+        l.setTextColor(Color.parseColor("#6B7280"));
+        l.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        llp.bottomMargin = dp(6);
+        box.addView(l, llp);
+
         EditText e = new EditText(this);
         e.setHint(hint);
+        e.setHintTextColor(Color.parseColor("#9CA3AF"));
+        e.setTextColor(Color.parseColor("#111827"));
+        e.setTextSize(16);
+        e.setGravity(Gravity.CENTER);
         e.setSingleLine(true);
         e.setInputType(InputType.TYPE_CLASS_TEXT | type);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.bottomMargin = dp(8);
+        e.setPadding(dp(14), 0, dp(14), 0);
+        GradientDrawable fbg = new GradientDrawable();
+        fbg.setColor(Color.WHITE);
+        fbg.setCornerRadius(dp(10));
+        fbg.setStroke(dp(1), Color.parseColor("#D1D5DB"));
+        e.setBackground(fbg);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(50));
+        lp.bottomMargin = dp(16);
         box.addView(e, lp);
         return e;
     }
