@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.QPX.Splash" parent="Theme.QPX">
+        <item name="android:statusBarColor">@color/white</item>
+        <item name="android:navigationBarColor">@color/white</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <!-- Android 12+: system splash matches ours (green icon on white) -> no flash of a different screen -->
+        <item name="android:windowSplashScreenBackground">@color/brand</item>
+    </style>
+</resources>

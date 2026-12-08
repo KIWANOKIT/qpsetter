@@ -17,14 +17,21 @@
         android:supportsRtl="true">
 
         <activity
-            android:name=".SetupActivity"
+            android:name=".SplashActivity"
             android:exported="true"
-            android:screenOrientation="unspecified"
-            android:windowSoftInputMode="adjustResize">
+            android:theme="@style/Theme.QPX.Splash"
+            android:noHistory="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".SetupActivity"
+            android:exported="true"
+            android:screenOrientation="unspecified"
+            android:windowSoftInputMode="adjustResize">
             <!-- QR code on "Exam App & Proctoring": qpsetterexam://setup?host=...&code=... -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
